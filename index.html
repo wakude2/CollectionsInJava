@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Java Collections Cheat Sheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-sec: #f5f5f3;
+    --bg-ter: #eeecea;
+    --bg-info: #E6F1FB;
+    --text: #1a1a18;
+    --text-sec: #5f5e5a;
+    --text-ter: #888780;
+    --text-info: #0C447C;
+    --border: rgba(0,0,0,0.12);
+    --border-sec: rgba(0,0,0,0.22);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    --sans: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg-sec: #2a2a28;
+      --bg-ter: #333330;
+      --bg-info: #0C447C;
+      --text: #f0ede8;
+      --text-sec: #b4b2a9;
+      --text-ter: #888780;
+      --text-info: #B5D4F4;
+      --border: rgba(255,255,255,0.1);
+      --border-sec: rgba(255,255,255,0.2);
+    }
+    .b-interface { background: #0C447C !important; color: #B5D4F4 !important; }
+    .b-class     { background: #27500A !important; color: #C0DD97 !important; }
+    .b-abstract  { background: #633806 !important; color: #FAC775 !important; }
+    .legend-interface { background: #0C447C !important; color: #B5D4F4 !important; }
+    .legend-class     { background: #27500A !important; color: #C0DD97 !important; }
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg-ter);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page {
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 1.75rem;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    font-family: var(--mono);
+  }
+
+  h1 span {
+    color: var(--text-ter);
+    font-weight: 400;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-top: 4px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-size: 12px;
+    padding: 5px 13px;
+    border-radius: 99px;
+    border: 1px solid var(--border-sec);
+    background: transparent;
+    color: var(--text-sec);
+    cursor: pointer;
+    font-family: var(--mono);
+    transition: all 0.15s;
+  }
+
+  .tab:hover { background: var(--bg-sec); }
+
+  .tab.active {
+    background: var(--bg-info);
+    color: var(--text-info);
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    max-width: 320px;
+  }
+
+  .search-bar {
+    width: 100%;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: var(--mono);
+    border: 1px solid var(--border-sec);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+
+  .search-bar:focus { border-color: #378ADD; }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .count { font-size: 12px; color: var(--text-ter); font-family: var(--mono); }
+
+  .legend {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-sec);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-weight: 500;
+    white-space: nowrap;
+    font-family: var(--sans);
+  }
+
+  .b-interface { background: #E6F1FB; color: #0C447C; }
+  .b-class     { background: #EAF3DE; color: #3B6D11; }
+  .b-abstract  { background: #FAEEDA; color: #854F0B; }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    table-layout: fixed;
+    min-width: 900px;
+  }
+
+  th {
+    background: var(--bg-sec);
+    color: var(--text-ter);
+    font-weight: 500;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 9px 11px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    font-family: var(--sans);
+  }
+
+  td {
+    padding: 8px 11px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+    line-height: 1.55;
+    font-family: var(--sans);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg-sec); }
+
+  .mono-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--bg-sec);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .y  { color: #3B6D11; font-weight: 500; }
+  .n  { color: #A32D2D; }
+  .p  { color: #854F0B; }
+  .dim { color: var(--text-ter); }
+
+  @media (prefers-color-scheme: dark) {
+    .y { color: #97C459; }
+    .n { color: #F09595; }
+    .p { color: #EF9F27; }
+  }
+
+  .hidden { display: none; }
+
+  footer {
+    margin-top: 1.5rem;
+    font-size: 11px;
+    color: var(--text-ter);
+    text-align: center;
+    font-family: var(--mono);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Java Collections <span>// cheat sheet</span></h1>
+    <p class="subtitle">All key interfaces &amp; classes — ordered, sorted, null support, thread safety, backing structure &amp; performance</p>
+  </header>
+
+  <div class="controls">
+    <div class="tabs">
+      <button class="tab active" onclick="filter('all',this)">All</button>
+      <button class="tab" onclick="filter('interface',this)">Interfaces only</button>
+      <button class="tab" onclick="filter('class',this)">Classes only</button>
+      <button class="tab" onclick="filter('list',this)">List</button>
+      <button class="tab" onclick="filter('set',this)">Set</button>
+      <button class="tab" onclick="filter('map',this)">Map</button>
+      <button class="tab" onclick="filter('queue',this)">Queue / Deque</button>
+    </div>
+    <div class="search-wrap">
+      <input class="search-bar" type="text" id="search" placeholder="Search name, use case, backing..." oninput="applyFilter()" />
+    </div>
+  </div>
+
+  <div class="meta-row">
+    <span class="count" id="count">23 entries</span>
+    <div class="legend">
+      <div class="legend-item"><span class="badge b-interface legend-interface">interface</span></div>
+      <div class="legend-item"><span class="badge b-class">class</span></div>
+      <div class="legend-item" style="font-size:11px;color:var(--text-ter)"><span class="y">yes</span> = true &nbsp; <span class="n">no</span> = false &nbsp; <span class="p">varies</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table id="main-table">
+        <thead>
+          <tr>
+            <th style="width:130px">Name</th>
+            <th style="width:75px">Type</th>
+            <th style="width:120px">Extends / Implements</th>
+            <th style="width:70px">Ordered</th>
+            <th style="width:60px">Sorted</th>
+            <th style="width:80px">Allows Nulls</th>
+            <th style="width:75px">Duplicates</th>
+            <th style="width:75px">Thread safe</th>
+            <th style="width:110px">Backing store</th>
+            <th style="width:140px">Performance</th>
+            <th>Key use case</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>java.util &amp; java.util.concurrent &nbsp;·&nbsp; 23 entries &nbsp;·&nbsp; generated with Claude</footer>
+</div>
+
+<script>
+const data = [
+  { name:"Iterable",           type:"interface", family:"all",   parent:"—",                  ordered:"—",         sorted:"no",  nulls:"—",           dups:"—",         thread:"—",   backing:"—",                       perf:"—",                          use:"Root of collection hierarchy; enables for-each loop" },
+  { name:"Collection",         type:"interface", family:"all",   parent:"Iterable",           ordered:"—",         sorted:"no",  nulls:"—",           dups:"—",         thread:"—",   backing:"—",                       perf:"—",                          use:"Core contract: add, remove, size, contains, iterator" },
+  { name:"List",               type:"interface", family:"list",  parent:"Collection",         ordered:"yes",       sorted:"no",  nulls:"yes",         dups:"yes",       thread:"—",   backing:"—",                       perf:"—",                          use:"Index-based ordered sequences; get(i), set(i)" },
+  { name:"ArrayList",          type:"class",     family:"list",  parent:"List",               ordered:"yes",       sorted:"no",  nulls:"yes",         dups:"yes",       thread:"no",  backing:"Dynamic array",           perf:"O(1) get · O(n) insert mid", use:"Default list; fast random access, slow insert in middle" },
+  { name:"LinkedList",         type:"class",     family:"list",  parent:"List, Deque",        ordered:"yes",       sorted:"no",  nulls:"yes",         dups:"yes",       thread:"no",  backing:"Doubly linked list",      perf:"O(n) get · O(1) head/tail",  use:"Frequent insert/delete at ends; also usable as Deque" },
+  { name:"Vector",             type:"class",     family:"list",  parent:"List",               ordered:"yes",       sorted:"no",  nulls:"yes",         dups:"yes",       thread:"yes", backing:"Dynamic array",           perf:"O(1) get · synchronized",    use:"Legacy thread-safe list — prefer CopyOnWriteArrayList" },
+  { name:"Stack",              type:"class",     family:"queue", parent:"Vector",             ordered:"yes",       sorted:"no",  nulls:"yes",         dups:"yes",       thread:"yes", backing:"Array (via Vector)",      perf:"O(1) push/pop",              use:"LIFO stack (legacy) — prefer ArrayDeque in new code" },
+  { name:"Set",                type:"interface", family:"set",   parent:"Collection",         ordered:"no",        sorted:"no",  nulls:"1 null",      dups:"no",        thread:"—",   backing:"—",                       perf:"—",                          use:"Unique element contract; no index access" },
+  { name:"HashSet",            type:"class",     family:"set",   parent:"Set",                ordered:"no",        sorted:"no",  nulls:"1 null",      dups:"no",        thread:"no",  backing:"HashMap",                 perf:"O(1) avg",                   use:"Fastest set; order irrelevant; uniqueness check" },
+  { name:"LinkedHashSet",      type:"class",     family:"set",   parent:"Set",                ordered:"insertion", sorted:"no",  nulls:"1 null",      dups:"no",        thread:"no",  backing:"LinkedHashMap",           perf:"O(1) avg",                   use:"Unique + insertion-order iteration" },
+  { name:"SortedSet",          type:"interface", family:"set",   parent:"Set",                ordered:"sorted",    sorted:"yes", nulls:"no",          dups:"no",        thread:"—",   backing:"—",                       perf:"—",                          use:"Adds first(), last(), headSet(), tailSet()" },
+  { name:"NavigableSet",       type:"interface", family:"set",   parent:"SortedSet",          ordered:"sorted",    sorted:"yes", nulls:"no",          dups:"no",        thread:"—",   backing:"—",                       perf:"—",                          use:"Adds floor/ceiling/higher/lower/descendingSet" },
+  { name:"TreeSet",            type:"class",     family:"set",   parent:"NavigableSet",       ordered:"sorted",    sorted:"yes", nulls:"no",          dups:"no",        thread:"no",  backing:"Red-black tree (TreeMap)","perf":"O(log n)",                  use:"Sorted unique elements; natural or custom order; range queries" },
+  { name:"Map",                type:"interface", family:"map",   parent:"—",                  ordered:"no",        sorted:"no",  nulls:"varies",      dups:"no (keys)", thread:"—",   backing:"—",                       perf:"—",                          use:"Key-value pairs; keys unique; get/put/remove by key" },
+  { name:"HashMap",            type:"class",     family:"map",   parent:"Map",                ordered:"no",        sorted:"no",  nulls:"1 key + vals",dups:"no (keys)", thread:"no",  backing:"Array + linked/tree",     perf:"O(1) avg",                   use:"Default map; fastest average-case key-value store" },
+  { name:"LinkedHashMap",      type:"class",     family:"map",   parent:"Map",                ordered:"insertion", sorted:"no",  nulls:"1 key + vals",dups:"no (keys)", thread:"no",  backing:"LinkedHashMap",           perf:"O(1) avg",                   use:"Predictable iteration order; LRU cache with removeEldestEntry" },
+  { name:"SortedMap",          type:"interface", family:"map",   parent:"Map",                ordered:"sorted",    sorted:"yes", nulls:"no key",      dups:"no (keys)", thread:"—",   backing:"—",                       perf:"—",                          use:"Adds firstKey/lastKey/headMap/tailMap/subMap" },
+  { name:"NavigableMap",       type:"interface", family:"map",   parent:"SortedMap",          ordered:"sorted",    sorted:"yes", nulls:"no key",      dups:"no (keys)", thread:"—",   backing:"—",                       perf:"—",                          use:"Adds floorKey/ceilingKey/higherKey/lowerKey/descendingMap" },
+  { name:"TreeMap",            type:"class",     family:"map",   parent:"NavigableMap",       ordered:"sorted",    sorted:"yes", nulls:"no key",      dups:"no (keys)", thread:"no",  backing:"Red-black tree",          perf:"O(log n)",                   use:"Sorted map; subMap/headMap; range queries; ordered iteration" },
+  { name:"Hashtable",          type:"class",     family:"map",   parent:"Map",                ordered:"no",        sorted:"no",  nulls:"no",          dups:"no (keys)", thread:"yes", backing:"Array + linked",          perf:"O(1) synchronized",          use:"Legacy thread-safe map — prefer ConcurrentHashMap" },
+  { name:"ConcurrentHashMap",  type:"class",     family:"map",   parent:"ConcurrentMap",      ordered:"no",        sorted:"no",  nulls:"no",          dups:"no (keys)", thread:"yes", backing:"Segmented node array",    perf:"O(1) avg, fine-grained lock", use:"High-concurrency map; no full table lock; scales well" },
+  { name:"Queue",              type:"interface", family:"queue", parent:"Collection",         ordered:"FIFO",      sorted:"no",  nulls:"usually no",  dups:"yes",       thread:"—",   backing:"—",                       perf:"—",                          use:"FIFO contract: offer/poll/peek (non-throwing variants)" },
+  { name:"Deque",              type:"interface", family:"queue", parent:"Queue",              ordered:"both ends", sorted:"no",  nulls:"usually no",  dups:"yes",       thread:"—",   backing:"—",                       perf:"—",                          use:"Double-ended queue; use as stack OR queue" },
+  { name:"PriorityQueue",      type:"class",     family:"queue", parent:"Queue",              ordered:"priority",  sorted:"no",  nulls:"no",          dups:"yes",       thread:"no",  backing:"Binary heap array",       perf:"O(log n) offer/poll · O(1) peek", use:"Min/max heap; task scheduling by priority" },
+  { name:"ArrayDeque",         type:"class",     family:"queue", parent:"Deque",              ordered:"both ends", sorted:"no",  nulls:"no",          dups:"yes",       thread:"no",  backing:"Resizable circular array", perf:"O(1) amortized both ends",   use:"Preferred Deque; faster than LinkedList or Stack for stack/queue" },
+];
+
+let currentFamily = "all";
+let searchTerm = "";
+
+function orderedCell(v) {
+  if (v === "yes")        return `<span class="y">insertion</span>`;
+  if (v === "no")         return `<span class="dim">—</span>`;
+  if (v === "—")          return `<span class="dim">—</span>`;
+  if (v === "insertion")  return `<span class="p">insertion</span>`;
+  if (v === "sorted")     return `<span class="p">sorted</span>`;
+  if (v === "FIFO")       return `<span class="p">FIFO</span>`;
+  if (v === "priority")   return `<span class="p">priority</span>`;
+  if (v === "both ends")  return `<span class="p">both ends</span>`;
+  return `<span class="p">${v}</span>`;
+}
+
+function boolCell(v) {
+  if (v === "yes")  return `<span class="y">yes</span>`;
+  if (v === "no")   return `<span class="n">no</span>`;
+  if (v === "—")    return `<span class="dim">—</span>`;
+  return `<span class="p">${v}</span>`;
+}
+
+function nullCell(v) {
+  if (v === "—")           return `<span class="dim">—</span>`;
+  if (v === "yes")         return `<span class="y">yes</span>`;
+  if (v === "no")          return `<span class="n">no</span>`;
+  if (v === "no key")      return `<span class="n">no key</span>`;
+  if (v === "usually no")  return `<span class="p">usually no</span>`;
+  return `<span class="p" style="font-size:11px">${v}</span>`;
+}
+
+function dupCell(v) {
+  if (v === "yes")      return `<span class="y">yes</span>`;
+  if (v === "no")       return `<span class="n">no</span>`;
+  if (v === "—")        return `<span class="dim">—</span>`;
+  if (v === "no (keys)")return `<span class="n">no (keys)</span>`;
+  return `<span class="p">${v}</span>`;
+}
+
+function typeBadge(t) {
+  if (t === "interface") return `<span class="badge b-interface">interface</span>`;
+  if (t === "abstract")  return `<span class="badge b-abstract">abstract</span>`;
+  return `<span class="badge b-class">class</span>`;
+}
+
+function renderTable(rows) {
+  document.getElementById("tbody").innerHTML = rows.map(r => `
+    <tr>
+      <td><span class="mono-tag">${r.name}</span></td>
+      <td>${typeBadge(r.type)}</td>
+      <td style="font-size:11px;color:var(--text-sec)">${r.parent}</td>
+      <td>${orderedCell(r.ordered)}</td>
+      <td>${boolCell(r.sorted)}</td>
+      <td>${nullCell(r.nulls)}</td>
+      <td>${dupCell(r.dups)}</td>
+      <td>${boolCell(r.thread)}</td>
+      <td style="font-size:11px;color:var(--text-sec)">${r.backing}</td>
+      <td style="font-size:11px;color:var(--text-sec)">${r.perf}</td>
+      <td style="font-size:12px">${r.use}</td>
+    </tr>`).join("");
+  document.getElementById("count").textContent = `${rows.length} entr${rows.length===1?'y':'ies'}`;
+}
+
+function applyFilter() {
+  searchTerm = document.getElementById("search").value.toLowerCase();
+  let rows = data;
+  if (currentFamily === "interface") rows = rows.filter(r => r.type === "interface");
+  else if (currentFamily === "class") rows = rows.filter(r => r.type === "class");
+  else if (currentFamily !== "all") rows = rows.filter(r => r.family === currentFamily);
+  if (searchTerm) rows = rows.filter(r =>
+    r.name.toLowerCase().includes(searchTerm) ||
+    r.use.toLowerCase().includes(searchTerm) ||
+    r.backing.toLowerCase().includes(searchTerm) ||
+    r.parent.toLowerCase().includes(searchTerm) ||
+    r.type.toLowerCase().includes(searchTerm) ||
+    r.perf.toLowerCase().includes(searchTerm)
+  );
+  renderTable(rows);
+}
+
+function filter(family, el) {
+  currentFamily = family;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  applyFilter();
+}
+
+renderTable(data);
+</script>
+</body>
+</html>
